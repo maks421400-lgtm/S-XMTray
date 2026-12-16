@@ -1,4 +1,6 @@
-# Development
+# Windows development
+
+For Apple Silicon, see the [macOS build instructions](../macos/README.md).
 
 ## Build and test
 
@@ -45,6 +47,8 @@ The GUI accepts `--panel`, `--settings`, `--hotkeys`, `--equalizer`, `--about` a
 The last option opens the legacy Windows menu.
 
 ## Compatibility
+
+Windows preferences live in `%LOCALAPPDATA%\QuietTray\settings.ini`. Disable Start with Windows before moving the executable.
 
 WF-1000XM5 only. Hardware readbacks were verified on firmware 6.1.0. Unknown optional
 capabilities are disabled. Bluetooth addresses stay in memory; the app does not

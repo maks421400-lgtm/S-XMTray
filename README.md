@@ -1,52 +1,36 @@
 # S-XMTray
 
-A small Windows tray app for **Sony WF-1000XM5**. Change noise control without reaching for your phone.
+Control **Sony WF-1000XM5** earbuds from the Windows system tray or the Mac menu bar. Click the headphones to switch between noise cancelling, ambient sound and off. Right-click for settings.
 
-[Download for Windows x64](https://github.com/maks421400-lgtm/S-XMTray/releases/latest) · [Русский](README.ru.md)
+[Русский](README.ru.md) · [All releases](https://github.com/maks421400-lgtm/S-XMTray/releases)
 
-<img src="docs/images/panel-light-en.png" width="320" alt="Light theme"> <img src="docs/images/panel-dark-en.png" width="320" alt="Dark theme">
+| Windows 10/11 · x64 | macOS 13+ · Apple Silicon |
+| :---: | :---: |
+| [**Download Windows 0.5.3**](https://github.com/maks421400-lgtm/S-XMTray/releases/download/v0.5.3/S-XMTray-v0.5.3-windows-x64.zip) | [**Download Mac 0.6.0**](https://github.com/maks421400-lgtm/S-XMTray/releases/download/v0.6.0/S-XMTray-v0.6.0-macos-arm64.zip) |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/panel-dark-en.png"><img src="docs/images/panel-light-en.png" width="315" alt="Windows tray panel"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/mac-dark-en.png"><img src="docs/images/mac-light-en.png" width="315" alt="Mac menu bar panel"></picture> |
 
-English interface in light and dark themes.
+## Getting started
 
-## Features
+Connect your WF-1000XM5 in Bluetooth settings, then unzip the download.
 
-- Noise cancelling, ambient sound and off.
-- Earbud and case battery levels.
-- Speak-to-Chat and sidetone during calls.
-- EQ presets, five bands and Clear Bass.
-- Optional global hotkeys, assigned by you.
-- Light/dark/system theme, English and Russian, optional Windows startup.
+- **Windows** — keep the extracted folder in a permanent location and run `S-XMTray.exe`. The app uses Bluetooth Classic (RFCOMM). The executable is unsigned.
+- **Mac** — drag `S-XMTray.app` to Applications, open it and allow Bluetooth access. Look for the headphones in the menu bar. The app is ad hoc signed and has no Apple notarization. macOS may block the first launch. [Build from source](macos/README.md).
 
-Native C++/Win32. About 400 KB for the app. No installer, account, telemetry or additional runtime.
+Only WF-1000XM5 is supported. Both versions were tested with firmware **6.1.0**.
 
-## Start
+## Controls
 
-1. Connect WF-1000XM5 in Windows Bluetooth settings.
-2. Download the release ZIP, extract it into a permanent folder and run **S-XMTray.exe**.
-3. Left-click the tray icon for noise control; right-click for settings.
+- **Battery** — check each earbud and the last reported case charge. A dash means no reading is available.
+- **Sound** — toggle Speak-to-Chat and sidetone during calls. Choose an EQ preset and click Apply. To edit the five bands and Clear Bass, apply Custom, Custom 1 or Custom 2 first. Closing the panel discards unapplied changes.
+- **Hotkeys** — assign a shortcut per mode and enable the switch. On Windows, use Ctrl or Alt with a key and save. On Mac, use ⌘, ⌥ or ⌃. Changes save automatically on Mac.
+- **Preferences** — choose English or Russian, follow the system theme or select light or dark, and optionally start at login.
 
-Windows 10/11 x64 and Bluetooth Classic/RFCOMM are required. Tested with WF-1000XM5 firmware **6.1.0**. Other headphone models are not supported. The executable is not digitally signed.
+If controls are unavailable, check the Bluetooth connection and choose **Reconnect**. On Mac, check Privacy & Security → Bluetooth. If needed, close Sound Connect on your phone. The app retries every 15 seconds. Adaptive Sound Control on the phone may override a mode.
 
-## Settings
+[Report an issue](https://github.com/maks421400-lgtm/S-XMTray/issues) with your OS version, firmware and the error shown in Diagnostics.
 
-**Hotkeys:** choose Ctrl and/or Alt plus a key; Shift is optional. Enable the switch and save. Assignments start empty and disabled. Clear a field to remove one, or disable the switch to keep assignments inactive. Conflicts show an error. F12 and Windows-key shortcuts are not supported.
+## Development
 
-**Equalizer:** select a preset and click Apply. To edit bands, first apply Custom, Custom 1 or Custom 2. Apply writes to that custom slot. Reset bands prepares a flat draft; Close discards unapplied edits.
+[Windows build and diagnostics](docs/DEVELOPMENT.md) · [macOS build](macos/README.md) · [MIT license](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
-**Battery:** a dash means unavailable or disconnected. The case value is the last reported reading and can be cached by the earbuds.
-
-Settings are stored in `%LOCALAPPDATA%\QuietTray\settings.ini`; the original folder name is retained for compatibility. Disable Start with Windows before moving or removing the app. Exit leaves the listening mode unchanged.
-
-## Troubleshooting
-
-If controls are unavailable, reconnect the headphones in Windows and choose Reconnect in the app. If needed, close Sound Connect on your phone. Diagnostics shows the last error. The app retries failed connections every 15 seconds.
-
-Phone automation such as Adaptive Sound Control can change a mode afterwards. Bluetooth drivers and sleep/resume behaviour may vary. [Report a problem](https://github.com/maks421400-lgtm/S-XMTray/issues) with your Windows version, headphone firmware and steps to reproduce it.
-
-## Build and license
-
-Install Visual Studio 2022 C++ Build Tools and the Windows SDK, then run `build.cmd`. It builds the app and runs tests. See [development notes](docs/DEVELOPMENT.md) for packaging and diagnostics.
-
-[MIT](LICENSE). Protocol work references [SonyHeadphonesClient](https://github.com/mos9527/SonyHeadphonesClient); see [third-party notices](THIRD_PARTY_NOTICES.md).
-
-Independent project, not affiliated with Sony. No Sony application files or assets are included.
+Independent project, unaffiliated with Sony. The protocol implementation references [SonyHeadphonesClient](https://github.com/mos9527/SonyHeadphonesClient).

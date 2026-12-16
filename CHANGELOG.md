@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0 · macOS
+
+- First Apple Silicon build for macOS 13 and later, with menu bar controls, battery readings, EQ, Speak-to-Chat, sidetone and optional global shortcuts.
+- Windows remains at [0.5.3](https://github.com/maks421400-lgtm/S-XMTray/releases/tag/v0.5.3).
+
 ## 0.5.3
 
 - Apply theme changes in one redraw, without resetting unchanged native control styles.

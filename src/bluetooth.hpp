@@ -1,10 +1,12 @@
 #pragma once
+#ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <winsock2.h>
 #include <ws2bth.h>
 #include <windows.h>
 #include <bluetoothapis.h>
+#endif
 #include <chrono>
 #include <functional>
 #include <string>
@@ -13,7 +15,14 @@
 
 namespace sony {
 class Session {
+#ifdef _WIN32
     SOCKET socket_ = INVALID_SOCKET;
+#else
+    void* transport_ = nullptr;
+#endif
+    void reset();
+    void handshake();
+    void consume(const uint8_t* buffer, size_t n);
     Decoder decoder;
     uint8_t seq = 0;
     bool awaiting = false, acknowledged = false;
@@ -26,6 +35,9 @@ class Session {
     void handleFeatures(const Bytes& payload);
     void discoverFeatures();
 public:
+#ifdef __APPLE__
+    std::function<void()> onInput;
+#endif
     NoiseState state;
     FeatureState features;
     std::function<void(const NoiseState&)> changed;
@@ -48,8 +60,10 @@ public:
     void setEqPreset(uint8_t preset);
     void setEqBands(const EqState& target);
 };
+#ifdef _WIN32
 struct Winsock {
     Winsock() { WSADATA d{}; if (WSAStartup(MAKEWORD(2,2), &d)) throw std::runtime_error("WSAStartup failed"); }
     ~Winsock() { WSACleanup(); }
 };
+#endif
 }

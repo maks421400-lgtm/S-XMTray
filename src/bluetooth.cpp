@@ -4,6 +4,17 @@
 
 namespace sony {
 using Clock = std::chrono::steady_clock;
+void Session::reset() {
+    state = {}; decoder = {}; replies.clear(); lastRx.reset(); seq = 0; awaiting = acknowledged = false;
+    features={}; supported.clear(); batteryType.reset(); caseType.reset(); sidetoneType.reset();
+}
+void Session::handshake() {
+    auto protocol = request({0x00,0x00}, 0x01);
+    if (protocol.size() != 8) throw std::runtime_error("Unsupported Sony protocol version");
+    refresh();
+    discoverFeatures();
+}
+#ifdef _WIN32
 static void fail(const char* what, int code) {
     throw std::runtime_error(std::string(what) + " (" + std::to_string(code) + ")");
 }
@@ -22,8 +33,7 @@ static int waitSocket(SOCKET s, bool write, int ms) {
 }
 void Session::close() {
     if (socket_ != INVALID_SOCKET) { closesocket(socket_); socket_ = INVALID_SOCKET; }
-    state = {}; decoder = {}; replies.clear(); lastRx.reset(); seq = 0; awaiting = acknowledged = false;
-    features={}; supported.clear(); batteryType.reset(); caseType.reset(); sidetoneType.reset();
+    reset();
 }
 void Session::connectDevice() {
     close();
@@ -64,10 +74,7 @@ void Session::connectDevice() {
         int error = 0, size = sizeof(error);
         if (getsockopt(socket_, SOL_SOCKET, SO_ERROR, reinterpret_cast<char*>(&error), &size)) fail("Bluetooth status", WSAGetLastError());
         if (error) fail("Bluetooth connect", error);
-        auto protocol = request({0x00,0x00}, 0x01);
-        if (protocol.size() != 8) throw std::runtime_error("Unsupported Sony protocol version");
-        refresh();
-        discoverFeatures();
+        handshake();
     } catch (...) { close(); throw; }
 }
 void Session::sendFrame(uint8_t type, uint8_t sequence, const Bytes& payload) {
@@ -90,7 +97,11 @@ void Session::poll(int timeoutMs) {
     int n = recv(socket_, reinterpret_cast<char*>(buffer), sizeof(buffer), 0);
     if (n == SOCKET_ERROR && WSAGetLastError() == WSAEWOULDBLOCK) return;
     if (n <= 0) fail("Bluetooth disconnected", n == 0 ? 0 : WSAGetLastError());
-    for (int i = 0; i < n; ++i) {
+    consume(buffer, static_cast<size_t>(n));
+}
+#endif
+void Session::consume(const uint8_t* buffer, size_t n) {
+    for (size_t i = 0; i < n; ++i) {
         auto f = decoder.feed(buffer[i]);
         if (!f) continue;
         if (f->type == 0x01) {
